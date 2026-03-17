@@ -1,65 +1,61 @@
-import Image from "next/image";
-
-export default function Home() {
+'use client';
+import { stats, deliveries, drivers } from './data/mockData';
+export default function Dashboard() {
+  const active = deliveries.filter(d => d.status === 'in_transit');
   return (
-    <div className="flex min-h-screen items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex min-h-screen w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
+    <div className="p-6">
+      <h1 className="text-2xl font-bold text-gray-900 mb-6">Dashboard</h1>
+      <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-6 gap-4 mb-6">
+        {[
+          { t: 'Active Deliveries', v: stats.activeDeliveries, c: 'text-orange-600' },
+          { t: 'Drivers', v: stats.totalDrivers, c: 'text-blue-600' },
+          { t: 'On-Time Rate', v: `${stats.onTimeRate}%`, c: 'text-emerald-600' },
+          { t: 'Total Deliveries', v: stats.totalDeliveries.toLocaleString(), c: 'text-gray-900' },
+          { t: 'Revenue (YTD)', v: `$${(stats.revenue / 1000000).toFixed(1)}M`, c: 'text-emerald-600' },
+          { t: 'Avg Delivery', v: `${stats.avgDeliveryTime}h`, c: 'text-purple-600' },
+        ].map(c => (
+          <div key={c.t} className="bg-white rounded-xl border p-4">
+            <p className="text-xs text-gray-500">{c.t}</p>
+            <p className={`text-xl font-bold mt-1 ${c.c}`}>{c.v}</p>
+          </div>
+        ))}
+      </div>
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div className="bg-white rounded-xl border p-5">
+          <h3 className="text-sm font-semibold mb-4">Live Deliveries</h3>
+          <div className="space-y-3">
+            {active.map(d => (
+              <div key={d.id} className="p-3 bg-gray-50 rounded-lg">
+                <div className="flex justify-between mb-2">
+                  <div><p className="text-sm font-medium text-gray-900">{d.id}</p><p className="text-xs text-gray-500">{d.origin} → {d.destination}</p></div>
+                  <div className="text-right">
+                    <span className={`text-xs font-medium px-2 py-1 rounded-full ${d.priority === 'express' ? 'bg-red-50 text-red-700' : d.priority === 'high' ? 'bg-amber-50 text-amber-700' : 'bg-blue-50 text-blue-700'}`}>{d.priority}</span>
+                    <p className="text-xs text-gray-400 mt-1">ETA: {d.eta}</p>
+                  </div>
+                </div>
+                <div className="w-full bg-gray-200 rounded-full h-1.5">
+                  <div className="h-1.5 rounded-full bg-orange-500" style={{ width: `${d.progress}%` }} />
+                </div>
+                <p className="text-xs text-gray-400 mt-1">{d.driver} · {d.progress}% complete</p>
+              </div>
+            ))}
+          </div>
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
+        <div className="bg-white rounded-xl border p-5">
+          <h3 className="text-sm font-semibold mb-4">Driver Status</h3>
+          <div className="space-y-2">
+            {drivers.map(d => (
+              <div key={d.id} className="flex items-center justify-between p-2 hover:bg-gray-50 rounded-lg">
+                <div className="flex items-center gap-3">
+                  <div className={`w-2.5 h-2.5 rounded-full ${d.status === 'on_route' ? 'bg-orange-400' : d.status === 'available' ? 'bg-emerald-400' : 'bg-gray-300'}`} />
+                  <div><p className="text-sm font-medium text-gray-900">{d.name}</p><p className="text-xs text-gray-500">{d.location}</p></div>
+                </div>
+                <span className={`text-xs font-medium px-2 py-1 rounded-full ${d.status === 'on_route' ? 'bg-orange-50 text-orange-700' : d.status === 'available' ? 'bg-emerald-50 text-emerald-700' : 'bg-gray-100 text-gray-500'}`}>{d.status.replace('_', ' ')}</span>
+              </div>
+            ))}
+          </div>
         </div>
-      </main>
+      </div>
     </div>
   );
 }
